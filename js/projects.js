@@ -35,6 +35,7 @@ export const projectList = [
         year: 2023,
         type: "Semester Project",
         nameList: "Re:Zentralwäscherei",
+        header: "Zentralwäscherei",
         listEintrag: true,
         imp: "Semester Project, Spring 2023, Chair of Adam Caruso, ETH Zurich, with Monica Ciobotar",
         text: `The Zentralwäscherei in Zurich is currently being used for intermediary projects before

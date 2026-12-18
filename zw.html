@@ -1,32 +1,19 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
+        <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Portfolio: Zentralwäscherei</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:ital,wght@0,300..800;1,300..800&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="styles/projekt.css">
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>    
+        <link rel="stylesheet" href="styles/site.css">
+        <script type="module" src="js/projektseite.js"></script>
     </head>
-    <body>
-        <div class="flex">
-            <div class="Header">
-                <h1 class="HeaderText"></h1>
-            </div>
-            <div class="textModule" >
-                <div class="About"></div>
-                <div class="Text"></div>
-            </div>
-            <div class="pictureModule">
-                <div class="picGrid js-grid"></div>
-            </div>
-            <div class="backModule">
-                <h2 onclick="location.href = 'index.html';" class="HeaderText">BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK BACK
-                </h2>
-            </div>
-        </div>
+    <body class="project" data-project="zw">
+        <header class="Header"><h1></h1></header>
+        <main>
+            <p class="imp"></p>
+            <p class="Text"></p>
+            <div class="picGrid"></div>
+        </main>
+        <a class="back" href="index.html"><span class="band" data-word="BACK" data-repeat="60">BACK</span></a>
     </body>
-    <script type="module" src="js/zw.js">
-    </script>
 </html>

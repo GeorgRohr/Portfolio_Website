@@ -1,0 +1,346 @@
+/* =========================================================
+   Gemeinsames Stylesheet für Startseite und Projektseiten.
+   Alle Grössen leiten sich aus wenigen Variablen ab, damit
+   nichts kollidiert, egal wie gross das Fenster ist.
+   ========================================================= */
+
+:root {
+    --vh: 1vh;
+    --vw: 1vw;
+
+    /* Titelschrift (Kopfzeile, eingeklappte Bänder) */
+    --title: max(12px, min(calc(5 * var(--vh)), calc(6 * var(--vw))));
+    /* Höhe einer Titelleiste */
+    --bar: calc(var(--title) * 1.25);
+    /* Grosse Umrissschrift (PICTUREBOOK, LIST); eingeklappt 1/4 davon = --title */
+    --big: calc(var(--title) * 4);
+    /* Fliesstext, Listeneinträge */
+    --fs: max(10px, min(calc(2 * var(--vh)), calc(2.8 * var(--vw))));
+    /* Ränder und Abstände */
+    --gap: max(8px, min(calc(2 * var(--vh)), calc(3 * var(--vw))));
+
+    --t: 500ms cubic-bezier(.65, 0, .35, 1);
+}
+
+@supports (height: 1dvh) {
+    :root { --vh: 1dvh; }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body {
+    position: fixed;
+    inset: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #000;
+    background: #fff;
+    cursor: url('dot_single.png') 5 5, auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Mindestgrösse: Unter 320 × 360 px wird nicht weiter verkleinert,
+   dann (und nur dann) lässt sich die Seite scrollen. */
+@media (max-width: 319.98px) {
+    :root { --vw: 3.2px; }
+    html { overflow: auto; }
+    body { position: absolute; right: auto; width: 320px; }
+}
+@media (max-height: 359.98px) {
+    :root { --vh: 3.6px; }
+    html { overflow: auto; }
+    body { position: absolute; bottom: auto; height: 360px; }
+}
+
+img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- Kopfzeile ---------- */
+
+.Header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--bar);
+    z-index: 3;
+    overflow: hidden;
+    background: #fff;
+}
+
+.Header h1 {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    font-size: var(--title);
+    line-height: var(--bar);
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+
+/* ---------- Band: wiederholtes Wort als Umriss, darüber dieselbe
+   Zeile ausgefüllt. Umschalten = Überblenden der Deckkraft
+   (läuft auf der Grafikkarte, kein Neuzeichnen pro Bild). ---------- */
+
+.band {
+    display: grid;
+    justify-content: center;
+    white-space: nowrap;
+    font-weight: bold;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.band > span { grid-area: 1 / 1; }
+
+.band .o {
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: var(--stroke, .75px) #000;
+}
+
+.band .f {
+    opacity: 0;
+    transition: opacity var(--t);
+}
+
+@media (hover: hover) {
+    .band:hover .f { opacity: 1; }
+}
+
+/* =========================================================
+   Startseite
+   ========================================================= */
+
+.home {
+    /* Höhe der Bild- und Listenfläche: alles ausser Kopfzeile und zwei Leisten */
+    --ph: calc(100 * var(--vh) - 3 * var(--bar));
+    /* Grosses Band mittig in einer halben Bildschirmhöhe */
+    --mid: calc((50 * var(--vh) - var(--bar) - var(--big)) / 2);
+    /* Eingeklapptes Band mittig in seiner Leiste */
+    --small: translateY(calc((var(--bar) - var(--title)) / 2)) scale(.25);
+    /* Höhe der geöffneten About-Fläche */
+    --ah: min(calc(100 * var(--vh) - var(--bar)), max(calc(50 * var(--vh)), 340px));
+}
+
+.panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    background: #fff;
+    transition: transform var(--t);
+    will-change: transform;
+}
+
+.Picture { top: var(--bar); height: var(--ph); z-index: 1; }
+.List    { top: calc(2 * var(--bar)); height: var(--ph); z-index: 2; }
+.About   { bottom: 0; height: var(--ah); z-index: 4; }
+
+/* Grosse Bänder */
+.Picture .band,
+.List .band {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    font-size: var(--big);
+    transform-origin: 50% 0;
+    transform: translateY(var(--mid));
+    transition: transform var(--t);
+    --stroke: 1.5px;
+}
+
+/* Inhalt (Bilder / Liste) */
+.content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--ph) - var(--bar));
+    padding: 0 var(--gap) var(--gap);
+    overflow: hidden;
+    opacity: .5;
+    pointer-events: none;
+    overscroll-behavior: contain;
+    transition: transform var(--t), opacity var(--t);
+}
+
+/* --- Zustand: Ausgangslage --- */
+.List { transform: translateY(calc(50 * var(--vh) - 2 * var(--bar))); }
+.About { transform: translateY(calc(var(--ah) - var(--bar))); }
+
+/* --- Zustand: Bilder offen --- */
+[data-state="picture"] .List { transform: translateY(calc(100 * var(--vh) - 4 * var(--bar))); }
+[data-state="picture"] .List .content { opacity: 0; }
+
+/* --- Zustand: Liste offen --- */
+[data-state="list"] .List { transform: none; }
+[data-state="list"] .Picture .content { opacity: 0; }
+
+/* Bänder einklappen, aktives Band ausfüllen */
+[data-state="picture"] .panel:not(.About) .band,
+[data-state="list"] .panel:not(.About) .band {
+    transform: var(--small);
+    --stroke: 3px;
+}
+[data-state="picture"] .Picture .band .f,
+[data-state="list"] .List .band .f { opacity: 1; }
+
+/* Geöffneter Inhalt rutscht unter sein Band und wird scrollbar */
+[data-state="picture"] .Picture .content,
+[data-state="list"] .List .content {
+    transform: translateY(var(--bar));
+    opacity: 1;
+    overflow-y: auto;
+    pointer-events: auto;
+    scrollbar-width: none;
+}
+.content::-webkit-scrollbar { display: none; }
+
+[data-state="picture"] .Picture { cursor: url('bar_single.png') 5 10, auto; }
+
+/* Bilderraster */
+.picGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: max(5px, min(1.5vw, 20px));
+}
+
+@media (max-width: 600px) {
+    .picGrid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Liste: drei Spalten im Raster statt absolut positioniert,
+   lange Namen brechen um statt zu überlappen */
+.entry {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto 1fr;
+    gap: var(--gap);
+    align-items: center;
+    min-height: var(--bar);
+    padding: .4em 0;
+    border-bottom: 2px solid #c8c8c8;
+    font-size: var(--fs);
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #444;
+    overflow-wrap: anywhere;
+}
+.entry > :nth-child(2) { text-align: center; }
+.entry > :nth-child(3) { text-align: right; }
+
+@media (hover: hover) {
+    .entry:hover { color: #000; }
+}
+
+/* About */
+.About .band {
+    height: var(--bar);
+    font-size: var(--title);
+    line-height: var(--bar);
+    overflow: hidden;
+}
+
+.aboutText {
+    height: calc(var(--ah) - var(--bar));
+    padding: 0 var(--gap) var(--gap);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+.aboutText::-webkit-scrollbar { display: none; }
+
+[data-about="open"] .About { transform: none; }
+[data-about="open"] .About .band .f { opacity: 1; }
+
+.aboutText,
+.imp,
+.Text {
+    font-size: var(--fs);
+    text-transform: uppercase;
+    text-align: justify;
+    text-align-last: left;
+    font-weight: 400;
+}
+
+/* =========================================================
+   Projektseiten
+   ========================================================= */
+
+.project {
+    display: flex;
+    flex-direction: column;
+}
+
+.project .Header { position: static; flex: none; }
+
+.project main {
+    flex: 1;
+    min-height: 0;
+    padding: 0 var(--gap) var(--gap);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+.project main::-webkit-scrollbar { display: none; }
+
+.imp, .Text { margin: .5em 0 1em; }
+
+.project .picGrid { grid-template-columns: repeat(2, 1fr); }
+.project .picGrid img { cursor: url('bar_single.png') 5 10, zoom-in; }
+
+.back {
+    flex: none;
+    display: block;
+    height: var(--bar);
+    overflow: hidden;
+    background: #fff;
+}
+.back .band {
+    font-size: var(--title);
+    line-height: var(--bar);
+}
+
+/* Vergrösserung */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: var(--gap);
+    background: #fff;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 250ms ease, visibility 0s 250ms;
+    cursor: url('minus_single.png') 10 5, zoom-out;
+}
+.lightbox.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 250ms ease;
+}
+.lightbox img {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100 * var(--vh) - 2 * var(--gap));
+    object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root { --t: 1ms linear; }
+}
