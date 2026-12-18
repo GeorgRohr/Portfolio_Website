@@ -1,43 +1,36 @@
-import {projectList} from '../js/projects.js';
-console.log(projectList);
+import { projectList } from './projects.js';
+import { fillBands } from './band.js';
 
+const project = projectList.find((p) => p.name === document.body.dataset.project);
 
-var projekt = projectList[0];
-let x = 0;
-let htmlList = '';
-let htmlGrid = '';
+document.querySelector('.Header h1').textContent =
+    `${project.header ?? project.name} `.repeat(15).trim();
+document.querySelector('.imp').textContent = project.imp;
+document.querySelector('.Text').textContent = project.text;
 
-createHeader();
-createText();
-createPicture();
-createAbout();
+const grid = document.querySelector('.picGrid');
+grid.innerHTML = Array.from({ length: project.picNum }, (_, i) =>
+    `<img src="images/${project.name}-${i}.jpg" alt="${project.nameList}, Bild ${i + 1}" loading="lazy" decoding="async">`
+).join('');
 
-function createHeader(){
-    var name = projekt.name;
-    var html = '';
-    for(var x = 0; x<15; x++){
-        html = html + name + " ";
-        };
-    document.querySelector('.HeaderText').innerHTML = html;
-    console.log(html);
-};
+fillBands();
 
-function createText(){
-    document.querySelector('.Text').innerHTML = projekt.text;
-};
+// Vergrösserung: Klick auf ein Bild zeigt es bildschirmfüllend,
+// Klick (oder Escape) schliesst wieder.
+const lightbox = document.createElement('div');
+lightbox.className = 'lightbox';
+lightbox.innerHTML = '<img alt="">';
+document.body.append(lightbox);
+const big = lightbox.querySelector('img');
 
-function createPicture(){
-            for(x = 0; x<projekt.picNum; x++){
-                    let html = `<div class="grid-inhalt js-image">
-                                <img src="images/${projekt.name}-${x}.jpg">
-                                </div>`
-                    htmlGrid += html;
-                    };
-                    document.querySelector('.js-grid').innerHTML = htmlGrid;
-            };
+grid.addEventListener('click', (e) => {
+    const img = e.target.closest('img');
+    if (!img) return;
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    lightbox.classList.add('open');
+});
 
-function createAbout(){
-    var html = '';
-    html = projekt.imp;
-    document.querySelector('.About').innerHTML = html;
-};
+const close = () => lightbox.classList.remove('open');
+lightbox.addEventListener('click', close);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
