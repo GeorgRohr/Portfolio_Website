@@ -107,6 +107,7 @@ a { color: inherit; text-decoration: none; }
 .band .o {
     -webkit-text-fill-color: transparent;
     -webkit-text-stroke: var(--stroke, .75px) #000;
+    transition: opacity var(--t);
 }
 
 .band .f {
@@ -114,8 +115,11 @@ a { color: inherit; text-decoration: none; }
     transition: opacity var(--t);
 }
 
+/* Ausgefüllt: Umriss ausblenden, sonst macht die Kontur die Schrift
+   dicker als die Kopfzeile. */
 @media (hover: hover) {
     .band:hover .f { opacity: 1; }
+    .band:hover .o { opacity: 0; }
 }
 
 /* =========================================================
@@ -197,6 +201,8 @@ a { color: inherit; text-decoration: none; }
 }
 [data-state="picture"] .Picture .band .f,
 [data-state="list"] .List .band .f { opacity: 1; }
+[data-state="picture"] .Picture .band .o,
+[data-state="list"] .List .band .o { opacity: 0; }
 
 /* Geöffneter Inhalt rutscht unter sein Band und wird scrollbar */
 [data-state="picture"] .Picture .content,
@@ -266,6 +272,7 @@ a { color: inherit; text-decoration: none; }
 
 [data-about="open"] .About { transform: none; }
 [data-about="open"] .About .band .f { opacity: 1; }
+[data-about="open"] .About .band .o { opacity: 0; }
 
 .aboutText,
 .imp,
